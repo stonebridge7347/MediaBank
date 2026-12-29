@@ -47,6 +47,7 @@ class MediaBank(QMainWindow):
         self.ui.pushButton_ip.setEnabled(False)
         self.ui.label_fqdn.clear()
         self.ui.label_status.clear()
+        self.clear_selected()
 
     def clear_selected(self):
         self._lanman_state = None
@@ -55,7 +56,6 @@ class MediaBank(QMainWindow):
 
     def search(self):
         self.clear_enter()
-        self.clear_selected()
         query = escape_filter_chars(self.ui.lineEdit_users.text())
         if not query:
             return
