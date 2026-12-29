@@ -1,7 +1,6 @@
 import ipaddress
 import re
 import socket
-import sys
 import winreg
 from subprocess import run
 
@@ -149,7 +148,7 @@ class MediaBank(QMainWindow):
 
 
 if __name__ == "__main__":
-    app = QApplication(sys.argv)
+    app = QApplication()
     window = MediaBank()
     window.show()
     app.exec()
