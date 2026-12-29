@@ -1,6 +1,7 @@
 import ipaddress
 import re
 import socket
+import sys
 import winreg
 from subprocess import run
 
@@ -58,13 +59,12 @@ class MediaBank(QMainWindow):
         query = escape_filter_chars(self.ui.lineEdit_users.text())
         if not query:
             return
-        
         s = Server(dc_name, use_ssl=True)
         c = Connection(s, authentication="SASL", sasl_mechanism="GSSAPI", auto_bind=True)
         try:
             filters = "(objectCategory=person)(!(userAccountControl:1.2.840.113556.1.4.803:=2))"
             attr = ["cn", "canonicalName", "info"]
-            search_filter = f"(&{filters}(|(cn=*{query}*)(info=*{query}*)(company=*{query}*)(department=*{query}*)(title=*{query}*)(physicalDeliveryOfficeName=*{query}*)(sAMAccountName=*{query}*)))"
+            search_filter = f"(&{filters}(|(cn=*{query}*)(info=*{query}*)(company=*{query}*)(department=*{query}*)(sAMAccountName=*{query}*)))"
             c.search(base_dn, search_filter, attributes=attr)
             for entry in c.entries:
                 row = self.ui.tableWidget.rowCount()
@@ -126,8 +126,7 @@ class MediaBank(QMainWindow):
             self.clear_selected()
 
     def lanman(self):
-        host = f"\\\\{self.ui.label_fqdn.text()}"
-        connect = winreg.ConnectRegistry(host, winreg.HKEY_LOCAL_MACHINE)
+        connect = winreg.ConnectRegistry(self.ui.lineEdit_ip.text(), winreg.HKEY_LOCAL_MACHINE)
         try:
             open_key = winreg.OpenKey(connect, LANMAN_SUB)
             val = winreg.QueryValueEx(open_key, "AllowInsecureGuestAuth")[0]
@@ -139,8 +138,7 @@ class MediaBank(QMainWindow):
         self.ui.pushButton.setEnabled(True)
 
     def edit(self):
-        host = f"\\\\{self.ui.label_fqdn.text()}"
-        connect = winreg.ConnectRegistry(host, winreg.HKEY_LOCAL_MACHINE)
+        connect = winreg.ConnectRegistry(self.ui.lineEdit_ip.text(), winreg.HKEY_LOCAL_MACHINE)
         open_key = winreg.CreateKeyEx(connect, LANMAN_SUB, 0, winreg.KEY_WRITE)
         new_val = 1 if self._lanman_state in (None, False) else 0
         winreg.SetValueEx(open_key, "AllowInsecureGuestAuth", None, winreg.REG_DWORD, new_val)
@@ -148,7 +146,7 @@ class MediaBank(QMainWindow):
 
 
 if __name__ == "__main__":
-    app = QApplication()
+    app = QApplication(sys.argv)
     window = MediaBank()
     window.show()
     app.exec()
